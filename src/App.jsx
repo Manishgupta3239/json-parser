@@ -25,6 +25,42 @@ const DEFAULT_SAMPLE_JSON = `{
   }
 }`;
 
+function parseNestedJson(val) {
+  if (val === null || val === undefined) return val;
+
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (
+      (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+      (trimmed.startsWith('[') && trimmed.endsWith(']'))
+    ) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (typeof parsed === 'object' && parsed !== null) {
+          return parseNestedJson(parsed);
+        }
+      } catch (e) {
+        // Keeps original string if parse fails
+      }
+    }
+    return val;
+  }
+
+  if (Array.isArray(val)) {
+    return val.map(item => parseNestedJson(item));
+  }
+
+  if (typeof val === 'object') {
+    const result = {};
+    for (const key of Object.keys(val)) {
+      result[key] = parseNestedJson(val[key]);
+    }
+    return result;
+  }
+
+  return val;
+}
+
 function getDetailedError(err, jsonStr) {
   const message = err.message;
   let line = null;
@@ -188,7 +224,8 @@ export default function App() {
 
     try {
       const parsed = JSON.parse(inputJson);
-      setParsedData(parsed);
+      const cleaned = parseNestedJson(parsed);
+      setParsedData(cleaned);
       setError(null);
     } catch (err) {
       const detailed = getDetailedError(err, inputJson);
@@ -203,7 +240,8 @@ export default function App() {
     if (!inputJson.trim()) return;
     try {
       const parsed = JSON.parse(inputJson);
-      const formatted = JSON.stringify(parsed, null, 2);
+      const cleaned = parseNestedJson(parsed);
+      const formatted = JSON.stringify(cleaned, null, 2);
       setInputJson(formatted);
     } catch (err) {
       // Don't format if invalid
@@ -214,7 +252,8 @@ export default function App() {
     if (!inputJson.trim()) return;
     try {
       const parsed = JSON.parse(inputJson);
-      const minified = JSON.stringify(parsed);
+      const cleaned = parseNestedJson(parsed);
+      const minified = JSON.stringify(cleaned);
       setInputJson(minified);
     } catch (err) {
       // Don't format if invalid

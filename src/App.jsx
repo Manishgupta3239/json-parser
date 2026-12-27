@@ -95,6 +95,21 @@ function getDetailedError(err, jsonStr) {
   };
 }
 
+// The page scrolls past the workspace, so on desktop scroll only the tree panel
+// and keep the window where it is.
+function scrollToMatch(el, container) {
+  if (window.innerWidth < 1024 || !container) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const target = el.getBoundingClientRect();
+  const box = container.getBoundingClientRect();
+  container.scrollBy({
+    top: target.top - box.top - (box.height - target.height) / 2,
+    behavior: 'smooth'
+  });
+}
+
 export default function App() {
   const [inputJson, setInputJson] = useState("");
   const [parsedData, setParsedData] = useState(null);
@@ -127,7 +142,7 @@ export default function App() {
       if (elements.length > 0) {
         const firstEl = elements[0];
         firstEl.classList.add('active-search-match');
-        firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToMatch(firstEl, treeScrollRef.current);
       }
     }, 120);
     return () => clearTimeout(timer);
@@ -152,7 +167,7 @@ export default function App() {
     const activeEl = elements[nextIndex - 1];
     if (activeEl) {
       activeEl.classList.add('active-search-match');
-      activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      scrollToMatch(activeEl, treeScrollRef.current);
     }
   };
 
@@ -175,6 +190,7 @@ export default function App() {
 
   const textareaRef = useRef(null);
   const containerRef = useRef(null);
+  const treeScrollRef = useRef(null);
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -313,7 +329,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 transition-colors-custom duration-300 flex flex-col font-sans antialiased">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 transition-colors-custom duration-300 flex flex-col font-sans antialiased">
       {/* Top Navigation / Header */}
       <header className="sticky top-0 z-40 w-full bg-white/70 dark:bg-zinc-950/70 border-b border-zinc-200/80 dark:border-zinc-900/80 backdrop-blur-md transition-colors-custom duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-11 flex items-center justify-between">
@@ -361,7 +377,7 @@ export default function App() {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-1.5 mb-2.5 overflow-hidden flex flex-col min-h-0">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-1.5 mb-2.5 lg:overflow-hidden flex flex-col min-h-0">
         {/* Main Split Container */}
         <div 
           ref={containerRef}
@@ -371,7 +387,7 @@ export default function App() {
           {/* Left Panel: Editor Area */}
           <div 
             style={{ flex: isLargeScreen ? `0 0 ${splitWidth}%` : 'none' }}
-            className="flex flex-col w-full h-full min-h-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 lg:pr-3"
+            className="flex flex-col w-full h-[80vh] lg:h-full min-h-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 lg:pr-3"
           >
             {/* Panel Header */}
             <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-900/50">
@@ -409,6 +425,7 @@ export default function App() {
                 }}
                 onPaste={() => setFilterQuery('')}
                 placeholder="Paste your raw JSON here..."
+                aria-label="JSON input"
                 spellCheck="false"
                 className="flex-1 w-full h-full resize-none font-mono text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 bg-transparent border-0 focus:outline-none focus:ring-0 placeholder-zinc-400 dark:placeholder-zinc-600 select-text overflow-y-auto"
                 id="json-textarea-input"
@@ -488,7 +505,7 @@ export default function App() {
           {/* Right Panel: Interactive Simplified Tree */}
           <div 
             style={{ flex: isLargeScreen ? `0 0 ${100 - splitWidth}%` : 'none' }}
-            className="flex flex-col w-full h-full min-h-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 lg:pl-3"
+            className="flex flex-col w-full h-[80vh] lg:h-full min-h-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 lg:pl-3"
           >
             {/* Panel Header */}
             <div className="p-2 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-900/50 flex-wrap sm:flex-nowrap gap-2">
@@ -508,6 +525,7 @@ export default function App() {
                       onChange={(e) => setFilterQuery(e.target.value)}
                       onKeyDown={handleSearchKeyDown}
                       placeholder="Search..."
+                      aria-label="Search keys and values"
                       className="w-full pl-7 pr-24 py-1 text-xs bg-zinc-100/50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-950/80 focus:bg-white dark:focus:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500/50 dark:focus:border-indigo-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/10 dark:focus:ring-indigo-400/10 transition-all font-sans"
                       id="search-json-filter"
                     />
@@ -616,7 +634,7 @@ export default function App() {
             {/* Tree Workspace */}
             <div className="flex-1 p-3 flex flex-col overflow-hidden min-h-0">
               {/* Viewer Wrapper */}
-              <div className="flex-1 select-text overflow-y-auto min-h-0">
+              <div ref={treeScrollRef} className="flex-1 select-text overflow-y-auto min-h-0">
                 <JsonTreeViewer
                   data={parsedData}
                   filterQuery={filterQuery}

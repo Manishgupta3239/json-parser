@@ -2,16 +2,104 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SimplJSON - Interactive JSON Parser & Formatter</title>
+
+    <title>JSON Parser, Formatter &amp; Viewer Online | SimplJSON</title>
+    <meta name="description" content="Free online JSON parser, formatter and validator. Prettify or minify JSON, explore it as a tree, search keys and values, and find syntax errors in your browser." />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Manish Gupta" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <link rel="canonical" href="https://json-parser-q4zd.onrender.com/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SimplJSON" />
+    <meta property="og:title" content="JSON Parser, Formatter &amp; Viewer Online | SimplJSON" />
+    <meta property="og:description" content="Prettify, minify, validate and explore JSON as a searchable tree, right in your browser." />
+    <meta property="og:url" content="https://json-parser-q4zd.onrender.com/" />
+    <meta property="og:image" content="https://json-parser-q4zd.onrender.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SimplJSON: online JSON parser, formatter and viewer" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JSON Parser, Formatter &amp; Viewer Online | SimplJSON" />
+    <meta name="twitter:description" content="Prettify, minify, validate and explore JSON as a searchable tree, right in your browser." />
+    <meta name="twitter:image" content="https://json-parser-q4zd.onrender.com/og-image.png" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SimplJSON",
+        "url": "https://json-parser-q4zd.onrender.com/",
+        "description": "Online JSON parser, formatter, validator and tree viewer.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Manish Gupta", "url": "https://github.com/Manishgupta3239" },
+        "featureList": [
+          "JSON validation with syntax error messages",
+          "Prettify and minify",
+          "Collapsible tree view",
+          "Search keys and values",
+          "Copy property paths and JSON blocks",
+          "Parsing of JSON nested inside strings"
+        ]
+      }
+    </script>
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   </head>
-  <body>
+  <body class="bg-zinc-50 dark:bg-zinc-950">
     <div id="root"></div>
+
+    <noscript>
+      <p class="p-4 text-center">SimplJSON needs JavaScript to parse and format JSON.</p>
+    </noscript>
+
+    <!-- Static content, readable without JavaScript -->
+    <section aria-labelledby="about-heading" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 font-sans text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 [&_h2]:text-zinc-900 dark:[&_h2]:text-zinc-100 [&_h2]:font-bold [&_h2]:text-lg [&_h2]:mt-10 [&_h2]:mb-3 [&_h3]:text-zinc-900 dark:[&_h3]:text-zinc-100 [&_h3]:font-semibold [&_h3]:mt-5 [&_h3]:mb-1">
+      <h2 id="about-heading">Online JSON parser, formatter and viewer</h2>
+      <p>SimplJSON is a free tool for reading and checking JSON, such as API responses, config files and logs. Paste your text into the editor to validate it as you type and browse it as a collapsible tree.</p>
+
+      <h2>How to format and inspect JSON</h2>
+      <ol class="list-decimal pl-5 space-y-1">
+        <li>Paste your JSON into the input panel, or choose <strong>Load Sample</strong>.</li>
+        <li>If the syntax is invalid, read the error message, which includes the line and column when your browser reports them.</li>
+        <li>Choose <strong>Prettify</strong> to indent the document or <strong>Minify</strong> to remove whitespace.</li>
+        <li>Expand or collapse objects and arrays in the tree view.</li>
+        <li>Search for a key or value, then filter the tree or highlight the matches.</li>
+      </ol>
+
+      <h2>Features</h2>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Real-time JSON validation</li>
+        <li>Prettify and minify</li>
+        <li>Tree view with expand all, collapse all and collapse parents</li>
+        <li>Key and value search, with Enter and Shift+Enter to move between matches</li>
+        <li>Copy the path to any property, or copy a value or whole JSON block</li>
+        <li>Light and dark themes</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Is my JSON uploaded to a server?</h3>
+      <p>No. Parsing and formatting run in your browser, and the JSON you paste is not sent anywhere.</p>
+      <h3>What happens to JSON stored inside a string?</h3>
+      <p>If a string value contains a valid JSON object or array, SimplJSON expands it into the tree. Prettify and Minify write the expanded form back to the editor, so copy the original first if you need the string kept as it is.</p>
+      <h3>Why is my JSON invalid?</h3>
+      <p>Common causes are trailing commas, single quotes instead of double quotes, unquoted property names and comments. None of these are allowed in standard JSON.</p>
+    </section>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://json-parser-q4zd.onrender.com/sitemap.xml
